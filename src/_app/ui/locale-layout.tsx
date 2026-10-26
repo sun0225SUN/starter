@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn'
 import { UmamiAnalytics } from '../analytics/umami'
 import { NoiseBg } from '../background/noise-bg'
 import { ThemeProvider } from '../providers/theme-provider'
+import { TRPCReactProvider } from '../trpc/client'
 import '../styles/globals.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
@@ -21,13 +22,15 @@ export async function LocaleLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body className='flex min-h-full flex-col'>
-        <NextIntlClientProvider>
-          <ThemeProvider>
-            <NoiseBg />
-            {children}
-            <CommandMenu />
-          </ThemeProvider>
-        </NextIntlClientProvider>
+        <TRPCReactProvider>
+          <NextIntlClientProvider>
+            <ThemeProvider>
+              <NoiseBg />
+              {children}
+              <CommandMenu />
+            </ThemeProvider>
+          </NextIntlClientProvider>
+        </TRPCReactProvider>
         <UmamiAnalytics />
       </body>
     </html>
