@@ -49,6 +49,7 @@ git push -u origin main
 - Bun
 - next-intl（`en` 为默认语言，不带前缀；`zh` 使用 `/zh`）
 - Tailwind CSS 4、shadcn/ui
+- Qino、MDX（文章在 `content/blogs`）
 - Zustand
 - Biome、Lefthook、czg、Vitest
 
@@ -61,7 +62,7 @@ cp .env.example .env.local
 bun dev
 ```
 
-开发服务器默认在 [http://localhost:3000](http://localhost:3000)。
+`bun dev` 和 `bun run build` 会先运行 `qino build`，校验 `content/` 并生成类型。开发服务器默认在 [http://localhost:3000](http://localhost:3000)。博客列表在 [/blogs](http://localhost:3000/blogs)。
 
 ```bash
 bun run build
