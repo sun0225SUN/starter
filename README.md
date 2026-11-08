@@ -1,8 +1,21 @@
-# cyc
+# starter
 
 基于 Next.js App Router 的前端应用。代码按 [Feature-Sliced Design](https://feature-sliced.design) v2.1 组织，Next.js 接法见 [Usage with Next.js](https://fsd.how/docs/guides/tech/with-nextjs/)。Next.js 路由在仓库根目录的 `app/`。FSD 的 app、pages 层写成 `src/_app`、`src/_pages`。
 
 Agent 在改代码时从 [`AGENTS.md`](AGENTS.md) 进入，按主题阅读 [`docs/agent/`](docs/agent/)。
+
+## 分支
+
+四条分支是四个起点。`main` 只保留前端模板。另外三条从它长出去，分别补上数据层、登录和博客。
+
+| 分支               | 包含                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| `main`             | Next.js、Tailwind CSS、shadcn/ui、next-intl                       |
+| `with-full-stack`  | `main`，加上 Drizzle、PostgreSQL、tRPC、TanStack React Query      |
+| `with-better-auth` | `with-full-stack`，加上 Better Auth 的邮箱登录和 Google、GitHub   |
+| `with-blog`        | `main`，加上 Qino 和 MDX 博客                                     |
+
+`with-full-stack` 不包含登录。`with-blog` 不使用数据库。
 
 ## 技术栈
 
@@ -17,6 +30,8 @@ Agent 在改代码时从 [`AGENTS.md`](AGENTS.md) 进入，按主题阅读 [`doc
 
 ```bash
 bun install
+cp .env.example .env.local
+# 生产环境再填 NEXT_PUBLIC_UMAMI_HOST 和 NEXT_PUBLIC_UMAMI_WEBSITE_ID
 bun dev
 ```
 
@@ -66,4 +81,17 @@ src/shared/                不含产品行为的基础代码
 ## 贡献者
 
 <!-- readme: collaborators,contributors -start -->
+<table>
+	<tbody>
+		<tr>
+            <td align="center">
+                <a href="https://github.com/sun0225SUN">
+                    <img src="https://avatars.githubusercontent.com/u/79169717?v=4" width="100;" alt="sun0225SUN"/>
+                    <br />
+                    <sub><b>Guoqi Sun</b></sub>
+                </a>
+            </td>
+		</tr>
+	<tbody>
+</table>
 <!-- readme: collaborators,contributors -end -->
