@@ -17,6 +17,22 @@ Agent 在改代码时从 [`AGENTS.md`](AGENTS.md) 进入，按主题阅读 [`doc
 
 `with-full-stack` 不包含登录。`with-blog` 不使用数据库。
 
+## 从分支开始
+
+选一条分支当模板，用它的代码作为新项目的起点。把 `with-better-auth` 换成上表里的分支名。
+
+```bash
+mkdir /path/to/new-project && cd /path/to/new-project
+git init -b main
+git remote add origin git@github.com:sun0225SUN/<新仓库>.git
+
+git fetch git@github.com:sun0225SUN/starter.git with-better-auth
+git checkout -B main FETCH_HEAD
+git push -u origin main
+```
+
+新项目目录已经是 git 仓库时，从 `git fetch` 开始。`origin` 指向新项目仓库。远程 `main` 上已有提交时，这次 `git push` 会被拒绝。
+
 ## 技术栈
 
 - Next.js 16、React 19、TypeScript
@@ -24,7 +40,7 @@ Agent 在改代码时从 [`AGENTS.md`](AGENTS.md) 进入，按主题阅读 [`doc
 - next-intl（`en` 为默认语言，不带前缀；`zh` 使用 `/zh`）
 - Tailwind CSS 4、shadcn/ui
 - Zustand
-- Biome、Lefthook、Commitizen（cz-git）、Vitest
+- Biome、Lefthook、czg、Vitest
 
 ## 开发
 
@@ -44,7 +60,7 @@ bun run format
 bun run test
 ```
 
-提交使用仓库里的 cz-git 配置：标题形如 `:sparkles: feat(scope): subject`。`pre-commit` 会格式化已暂存文件，`commit-msg` 会跑 Commitlint。`git push` 之前 Lefthook 会先跑完单元测试，失败则不会推送。
+提交使用仓库里的 czg 配置，运行 `bun cz`。标题形如 `:sparkles: feat(scope): subject`。`pre-commit` 会格式化已暂存文件，`commit-msg` 会跑 Commitlint。`git push` 之前 Lefthook 会先跑完单元测试，失败则不会推送。
 
 ## 目录
 
