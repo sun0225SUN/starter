@@ -6,16 +6,26 @@ Agent 在改代码时从 [`AGENTS.md`](AGENTS.md) 进入，按主题阅读 [`doc
 
 ## 分支
 
-四条分支是四个起点。`main` 只保留前端模板。另外三条从它长出去，分别补上数据层、登录和博客。
+`main` 是前端模板，也是三个功能分支的共同基线。`with-full-stack` 和 `with-blog` 直接从 `main` 派生。`with-better-auth` 从 `with-full-stack` 派生，共享数据库和 tRPC 实现。
 
-| 分支               | 包含                                                              |
-| ------------------ | ----------------------------------------------------------------- |
-| `main`             | Next.js、Tailwind CSS、shadcn/ui、next-intl                       |
-| `with-full-stack`  | `main`，加上 Drizzle、PostgreSQL、tRPC、TanStack React Query      |
-| `with-better-auth` | `with-full-stack`，加上 Better Auth 的邮箱登录和 Google、GitHub   |
-| `with-blog`        | `main`，加上 Qino 和 MDX 博客                                     |
+| 分支               | 包含                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `main`             | Next.js、Tailwind CSS、shadcn/ui、next-intl                           |
+| `with-full-stack`  | `main`，加上 Drizzle、PostgreSQL、tRPC、TanStack React Query          |
+| `with-better-auth` | `with-full-stack`，加上 Better Auth 邮箱及 OAuth 登录和受保护的控制台 |
+| `with-blog`        | `main`，加上 Qino 和 MDX 博客                                         |
 
-`with-full-stack` 不包含登录。`with-blog` 不使用数据库。
+公共改动先提交到 `main`。更新本地 `main` 后，先 rebase 全栈分支，再把登录分支的专属提交移到新版全栈分支上。博客分支直接 rebase 到 `main`。
+
+```bash
+old_full_stack=$(git rev-parse with-full-stack)
+git switch with-full-stack
+git rebase main
+git switch with-better-auth
+git rebase --onto with-full-stack "$old_full_stack"
+git switch with-blog
+git rebase main
+```
 
 ## 从分支开始
 
@@ -60,7 +70,7 @@ bun run format
 bun run test
 ```
 
-提交使用仓库里的 czg 配置，运行 `bun cz`。标题形如 `:sparkles: feat(scope): subject`。`pre-commit` 会格式化已暂存文件，`commit-msg` 会跑 Commitlint。`git push` 之前 Lefthook 会先跑完单元测试，失败则不会推送。
+提交标题使用英文，格式为 `:sparkles: feat(scope): subject`，最多 50 字符。正文用英文项目符号说明行为变化和验证。完整的格式、拆分和 Agent 提交流程见 [提交约束](docs/agent/commit.md)。手动提交时可运行 `bun cz`。Lefthook 会格式化已暂存文件、用 Commitlint 校验提交信息，并在推送前运行单元测试。
 
 ## 目录
 
