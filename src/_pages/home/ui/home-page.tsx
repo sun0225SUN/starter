@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server'
-import { BearDemo } from '@/features/bear'
 import { LanguageToggle } from '@/features/language'
 import { ThemeToggle } from '@/features/theme'
 import { Button } from '@/shared/ui/button'
+import { BearDemo } from './bear-demo'
 
 export async function HomePage() {
   const t = await getTranslations('home')

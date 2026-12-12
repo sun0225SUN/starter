@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { Button } from '@/shared/ui/button'
-import { useBearStore } from '../model/store'
+import { useBearStore } from '../model/bear-store'
 
 function BearCounter() {
   const bears = useBearStore((state) => state.bears)

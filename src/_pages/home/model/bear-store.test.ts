@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { useBearStore } from './store'
+import { useBearStore } from './bear-store'
 
 beforeEach(() => {
   useBearStore.setState({ bears: 0 })

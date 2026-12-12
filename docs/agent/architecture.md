@@ -17,6 +17,8 @@ Layers, from highest to lowest. Add one only when it has code to hold. Do not ad
 
 `messages/` stays at the repo root. `getRequestConfig` loads those catalogs. Do not add a second catalog path.
 
+The locale layout in `app/[locale]/layout.tsx` owns metadata and static route parameters. It delegates the document and app-wide providers to `src/_app/ui/locale-layout.tsx`. The home slice owns the bear demo, including its store and tests.
+
 ## Imports
 
 - A file may import its own slice and any layer strictly below it.
