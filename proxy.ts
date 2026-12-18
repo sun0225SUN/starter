@@ -16,7 +16,7 @@ function redirectToSignIn(
   locale: ReturnType<typeof splitLocalePath>['locale'],
   intlResponse: NextResponse,
 ) {
-  const url = request.nextUrl.clone()
+  const url = new URL(request.url)
   url.pathname = prefixPathname('/sign-in', locale)
   const redirect = NextResponse.redirect(url)
 

@@ -5,7 +5,8 @@ import './src/env'
 const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts')
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Preserve the original host when next-intl rewrites unprefixed routes.
+  skipProxyUrlNormalize: true,
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
