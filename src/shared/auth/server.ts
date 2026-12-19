@@ -28,6 +28,24 @@ const socialAuth = buildSocialAuth({
 
 export const enabledSocialProviders = socialAuth.providers
 
+function scheduleWelcomeEmail(
+  user: { email: string; name?: string | null },
+  request?: Request,
+) {
+  if (!mailConfigured) return
+  after(async () => {
+    try {
+      await sendAuthEmail(
+        user.email,
+        { type: 'welcome', name: user.name ?? undefined },
+        request,
+      )
+    } catch (error) {
+      console.error('Welcome email failed', error)
+    }
+  })
+}
+
 export const auth = betterAuth({
   appName: 'Starter',
   baseURL: env.BETTER_AUTH_URL,
@@ -74,6 +92,20 @@ export const auth = betterAuth({
     expiresIn: 3600,
     sendVerificationEmail: ({ user, url }, request) =>
       sendAuthEmail(user.email, { type: 'verify', url }, request),
+    afterEmailVerification: async (user, request) => {
+      scheduleWelcomeEmail(user, request)
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user, context) => {
+          if (user.emailVerified) {
+            scheduleWelcomeEmail(user, context?.request)
+          }
+        },
+      },
+    },
   },
   advanced: { backgroundTasks: { handler: (task) => after(task) } },
   hooks: {

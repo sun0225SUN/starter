@@ -67,3 +67,21 @@ it('delivers HTML and text through Resend and reports rejected messages', async 
     'validation_error',
   )
 })
+
+it('renders localized welcome emails and escapes user names in HTML', () => {
+  const en = authEmail({ type: 'welcome', name: 'Alice <Admin>' })
+  expect(en.subject).toBe('Welcome to Starter')
+  expect(en.html).toContain('Hi Alice &lt;Admin&gt;,')
+  expect(en.html).not.toContain('<Admin>')
+  expect(en.text).toContain('https://starter.example/dashboard')
+
+  const zh = authEmail(
+    { type: 'welcome', name: '小明' },
+    new Request('https://starter.example', {
+      headers: { cookie: 'NEXT_LOCALE=zh' },
+    }),
+  )
+  expect(zh.subject).toBe('欢迎加入 Starter')
+  expect(zh.html).toContain('你好，小明：')
+  expect(zh.text).toContain('https://starter.example/zh/dashboard')
+})
