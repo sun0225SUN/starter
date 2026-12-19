@@ -29,15 +29,17 @@ export function ResetPassword() {
     validators: { onDynamic: schema },
     onSubmit: async ({ value }) => {
       if (!token) return
-      setError(undefined)
       try {
         const result = await resetPassword({ token, ...value })
-        if (result.error?.code === 'INVALID_TOKEN') setStatus('invalid')
-        else if (result.error)
+        if (result.error?.code === 'INVALID_TOKEN') {
+          setError(undefined)
+          setStatus('invalid')
+        } else if (result.error)
           setError(
             t(result.error.status === 429 ? 'rate-limit' : 'reset-error'),
           )
         else {
+          setError(undefined)
           form.reset()
           setStatus('done')
         }

@@ -20,12 +20,14 @@ export function ForgotPassword() {
     validationLogic: revalidateLogic(),
     validators: { onDynamic: forgotPasswordSchema },
     onSubmit: async ({ value }) => {
-      setError(undefined)
       try {
         const result = await requestPasswordReset(value)
         if (result.error)
           setError(t(result.error.status === 429 ? 'rate-limit' : 'mail-error'))
-        else setEmail(value.email)
+        else {
+          setError(undefined)
+          setEmail(value.email)
+        }
       } catch {
         setError(t('network-error'))
       }

@@ -170,7 +170,6 @@ export function useAuthForm<T extends { email: string; password: string }>({
     validators: { onDynamic: schema },
     onSubmitInvalid: () => setError(null),
     onSubmit: async ({ value }) => {
-      setError(null)
       const values = schema.parse(value)
       try {
         const response = await submit(values)
@@ -178,6 +177,7 @@ export function useAuthForm<T extends { email: string; password: string }>({
           response.error?.code === 'EMAIL_NOT_VERIFIED' ||
           (mode === 'sign-up' && !response.error && response.data)
         ) {
+          setError(null)
           setPendingEmail(values.email)
           form.reset()
           return
@@ -196,6 +196,7 @@ export function useAuthForm<T extends { email: string; password: string }>({
         setError(t('network-error'))
         return
       }
+      setError(null)
       onSuccess?.()
       router.push('/dashboard')
       router.refresh()

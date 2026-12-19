@@ -30,14 +30,16 @@ export function CheckEmail({
 
   async function resend() {
     setSending(true)
-    setError(false)
     try {
       const response =
         purpose === 'verify'
           ? await sendVerificationEmail({ email })
           : await requestPasswordReset({ email })
       if (response.error) setError(true)
-      else setSeconds(60)
+      else {
+        setError(false)
+        setSeconds(60)
+      }
     } catch {
       setError(true)
     } finally {
