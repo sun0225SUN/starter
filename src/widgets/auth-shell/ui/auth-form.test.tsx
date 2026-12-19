@@ -30,7 +30,7 @@ it('replaces callback errors with a localized message and clears it on retry', a
   const { result } = renderHook(
     () =>
       useAuthForm({
-        mode: 'sign-up',
+        mode: 'sign-in',
         defaultValues: { email: 'ada@example.com', password: 'Password123' },
         schema,
         submit,
@@ -45,7 +45,7 @@ it('replaces callback errors with a localized message and clears it on retry', a
   )
   expect(result.current.formProps.error).toBeUndefined()
   await act(() => result.current.form.handleSubmit())
-  expect(result.current.formProps.error).toBe(messages.auth['sign-up-error'])
+  expect(result.current.formProps.error).toBe(messages.auth['sign-in-error'])
   expect(push).not.toHaveBeenCalled()
   await act(() => result.current.form.handleSubmit())
   expect(result.current.formProps.error).toBeNull()

@@ -14,18 +14,84 @@ import { FormAlert } from '@/shared/ui/form-alert'
 import { Spinner } from '@/shared/ui/spinner'
 import { AuthFormCard } from './auth-form-card'
 import { AuthInput } from './auth-input'
+import { useAuthNavigation } from './auth-navigation'
 import { AuthSwitchLink } from './auth-switch-link'
+import { CheckEmail } from './check-email'
 import { fieldContext, formContext, useFormContext } from './form-context'
 
 type AuthMode = 'sign-in' | 'sign-up'
 
+function AuthFields({
+  children,
+  submitLabel,
+  isSignIn = false,
+  compact = false,
+  footer,
+}: {
+  children: ReactNode
+  submitLabel: string
+  isSignIn?: boolean
+  compact?: boolean
+  footer?: ReactNode
+}) {
+  const form = useFormContext()
+  return (
+    <form
+      autoComplete='on'
+      className={cn(
+        'flex flex-col gap-5 px-6',
+        compact &&
+          '[&_input]:px-2.5 [&_input]:shadow-none [&_input[name=password]]:pr-10 [&_label]:leading-snug',
+      )}
+      noValidate
+      onSubmit={async (event) => {
+        event.preventDefault()
+        if (form.state.isSubmitting) return
+        const element = event.currentTarget
+        await form.handleSubmit()
+        element
+          .querySelector<HTMLInputElement>('input[aria-invalid="true"]')
+          ?.focus()
+      }}
+    >
+      {children}
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button
+            className='h-10 w-full cursor-pointer sm:h-9'
+            aria-label={submitLabel}
+            disabled={isSubmitting}
+            type='submit'
+          >
+            {isSubmitting ? (
+              <Spinner />
+            ) : (
+              <>
+                {submitLabel}
+                {isSignIn && (
+                  <ArrowRight aria-hidden='true' data-icon='inline-end' />
+                )}
+              </>
+            )}
+          </Button>
+        )}
+      </form.Subscribe>
+      {footer}
+    </form>
+  )
+}
+
 function AuthForm({
+  pendingEmail,
+  onBack,
   mode,
   providers,
   children,
   error,
   onError,
 }: {
+  pendingEmail?: string
+  onBack: () => void
   mode: AuthMode
   providers: SocialProviderName[]
   children: ReactNode
@@ -33,7 +99,8 @@ function AuthForm({
   onError: (message: string | null) => void
 }) {
   const t = useTranslations('auth')
-  const form = useFormContext()
+  if (pendingEmail)
+    return <CheckEmail email={pendingEmail} purpose='verify' onBack={onBack} />
   const isSignIn = mode === 'sign-in'
   const submitLabel = isSignIn ? t('sign-in') : t('create-account')
   return (
@@ -41,23 +108,17 @@ function AuthForm({
       title={t(`${mode}-title`)}
       description={t(`${mode}-description`)}
     >
-      <form
-        autoComplete='on'
-        className={cn(
-          'flex flex-col gap-5 px-6',
-          !isSignIn &&
-            '[&_input]:px-2.5 [&_input]:shadow-none [&_input[name=password]]:pr-10 [&_label]:leading-snug',
-        )}
-        noValidate
-        onSubmit={async (event) => {
-          event.preventDefault()
-          if (form.state.isSubmitting) return
-          const element = event.currentTarget
-          await form.handleSubmit()
-          element
-            .querySelector<HTMLInputElement>('input[aria-invalid="true"]')
-            ?.focus()
-        }}
+      <AuthFields
+        submitLabel={submitLabel}
+        isSignIn={isSignIn}
+        compact={!isSignIn}
+        footer={
+          <SocialLogin
+            providers={providers}
+            returnPath={`/${mode}`}
+            onError={onError}
+          />
+        }
       >
         {error === undefined && (
           <Suspense fallback={null}>
@@ -66,33 +127,7 @@ function AuthForm({
         )}
         {error && <FormAlert message={error} />}
         {children}
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <Button
-              className='h-10 w-full cursor-pointer sm:h-9'
-              aria-label={submitLabel}
-              disabled={isSubmitting}
-              type='submit'
-            >
-              {isSubmitting ? (
-                <Spinner />
-              ) : (
-                <>
-                  {submitLabel}
-                  {isSignIn && (
-                    <ArrowRight aria-hidden='true' data-icon='inline-end' />
-                  )}
-                </>
-              )}
-            </Button>
-          )}
-        </form.Subscribe>
-        <SocialLogin
-          providers={providers}
-          returnPath={`/${mode}`}
-          onError={onError}
-        />
-      </form>
+      </AuthFields>
       <AuthSwitchLink
         hint={isSignIn ? t('no-account-yet') : t('already-have-account')}
         href={isSignIn ? '/sign-up' : '/sign-in'}
@@ -102,11 +137,11 @@ function AuthForm({
   )
 }
 
-const { useAppForm } = createFormHook({
+export const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: { AuthInput },
-  formComponents: { AuthForm },
+  formComponents: { AuthForm, AuthFields },
 })
 
 export function useAuthForm<T extends { email: string; password: string }>({
@@ -118,9 +153,14 @@ export function useAuthForm<T extends { email: string; password: string }>({
   mode: AuthMode
   defaultValues: T
   schema: ZodType<T, T>
-  submit: (values: T) => Promise<{ data: unknown; error: unknown }>
+  submit: (values: T) => Promise<{
+    data: unknown
+    error: { code?: string; status?: number } | null
+  }>
 }) {
   const router = useRouter()
+  const { onSuccess } = useAuthNavigation()
+  const [pendingEmail, setPendingEmail] = useState<string>()
   const t = useTranslations('auth')
   // Only the initial render may display a callback error from the URL.
   const [error, setError] = useState<string | null>()
@@ -134,17 +174,41 @@ export function useAuthForm<T extends { email: string; password: string }>({
       const values = schema.parse(value)
       try {
         const response = await submit(values)
+        if (
+          response.error?.code === 'EMAIL_NOT_VERIFIED' ||
+          (mode === 'sign-up' && !response.error && response.data)
+        ) {
+          setPendingEmail(values.email)
+          form.reset()
+          return
+        }
         if (response.error || !response.data) {
-          setError(t(`${mode}-error`))
+          setError(
+            response.error?.status === 503
+              ? t('mail-error')
+              : response.error?.status === 429
+                ? t('rate-limit')
+                : t(`${mode}-error`),
+          )
           return
         }
       } catch {
         setError(t('network-error'))
         return
       }
+      onSuccess?.()
       router.push('/dashboard')
       router.refresh()
     },
   })
-  return { form, formProps: { mode, error, onError: setError } }
+  return {
+    form,
+    formProps: {
+      mode,
+      error,
+      onError: setError,
+      pendingEmail,
+      onBack: () => setPendingEmail(undefined),
+    },
+  }
 }

@@ -1,7 +1,7 @@
 import { Geist } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale } from 'next-intl/server'
-import type { ReactNode } from 'react'
+import { type ReactNode, Suspense } from 'react'
 import { CommandMenu } from '@/features/command-menu'
 import { cn } from '@/shared/lib/cn'
 import { UmamiAnalytics } from '../analytics/umami'
@@ -29,9 +29,11 @@ export async function LocaleLayout({ children }: { children: ReactNode }) {
               {children}
               <CommandMenu />
             </ThemeProvider>
+            <Suspense fallback={null}>
+              <UmamiAnalytics />
+            </Suspense>
           </NextIntlClientProvider>
         </TRPCReactProvider>
-        <UmamiAnalytics />
       </body>
     </html>
   )

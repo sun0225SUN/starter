@@ -89,3 +89,26 @@ describe('SignInForm', () => {
     expect(push).not.toHaveBeenCalled()
   })
 })
+
+it('offers recovery and shows email verification instead of navigating for an unverified address', async () => {
+  signInEmail.mockResolvedValue({
+    data: null,
+    error: { code: 'EMAIL_NOT_VERIFIED', status: 403 },
+  })
+  renderForm()
+  expect(screen.getByText(messages.auth.forgot).getAttribute('href')).toBe(
+    '/forgot-password',
+  )
+  fireEvent.change(screen.getByLabelText(messages.auth.email), {
+    target: { value: 'test@example.com' },
+  })
+  fireEvent.change(screen.getByLabelText(messages.auth.password), {
+    target: { value: 'Password123' },
+  })
+  fireEvent.click(
+    screen.getByRole('button', { name: messages.auth['sign-in'] }),
+  )
+  await screen.findByText(messages.auth['check-email'])
+  expect(push).not.toHaveBeenCalled()
+  expect(screen.getByText(/test@example.com/)).toBeDefined()
+})

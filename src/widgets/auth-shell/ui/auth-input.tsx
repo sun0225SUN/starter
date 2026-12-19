@@ -30,9 +30,11 @@ export function AuthInput({
   autoComplete,
   placeholder,
   hint,
+  action,
 }: {
   placeholder?: string
   hint?: ReactNode
+  action?: ReactNode
   id: string
   label: 'full-name' | 'email' | 'password'
   autoComplete:
@@ -63,7 +65,10 @@ export function AuthInput({
       className='data-invalid:**:data-[slot=field-label]:text-destructive gap-2'
       invalid={Boolean(error)}
     >
-      <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
+      <div className='flex items-center justify-between gap-2'>
+        <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
+        {action}
+      </div>
       {label === 'password' ? (
         <PasswordInput
           {...props}

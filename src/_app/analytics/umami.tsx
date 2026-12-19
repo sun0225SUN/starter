@@ -1,5 +1,8 @@
+'use client'
+
 import Script from 'next/script'
 import { env } from '@/env'
+import { usePathname } from '@/shared/i18n/navigation'
 
 function umamiOrigin() {
   const host = env.NEXT_PUBLIC_UMAMI_HOST?.replace(/\/$/, '')
@@ -10,7 +13,10 @@ function umamiOrigin() {
 }
 
 export function UmamiAnalytics() {
-  if (env.NODE_ENV === 'development') return null
+  const pathname = usePathname()
+  // A reset link contains a private, single-use token.
+  if (process.env.NODE_ENV === 'development' || pathname === '/reset-password')
+    return null
 
   const websiteId = env.NEXT_PUBLIC_UMAMI_WEBSITE_ID
   const origin = umamiOrigin()

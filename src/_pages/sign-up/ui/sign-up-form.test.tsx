@@ -60,13 +60,14 @@ describe('SignUpForm', () => {
     fireEvent.change(password, { target: { value: 'Password123' } })
     await waitFor(() => expect(screen.queryByText(missingNumber)).toBeNull())
     fireEvent.click(submit)
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/dashboard'))
+    await screen.findByText(messages.auth['check-email'])
+    expect(push).not.toHaveBeenCalled()
     expect(email).toHaveBeenCalledExactlyOnceWith({
       name: 'Ada',
       email: 'ada@example.com',
       password: 'Password123',
     })
-    expect(refresh).toHaveBeenCalledOnce()
+    expect(refresh).not.toHaveBeenCalled()
   })
   it('shows live password guidance and handles unavailable social providers', async () => {
     fillForm()
@@ -97,7 +98,11 @@ describe('SignUpForm', () => {
       messages.auth['network-error'],
     )
     fireEvent.click(submit)
-    await waitFor(() => expect(push).toHaveBeenCalledOnce())
+    await screen.findByText(messages.auth['check-email'])
+    fireEvent.click(screen.getByText(messages.auth['change-email']))
+    expect(
+      (screen.getByLabelText(messages.auth.password) as HTMLInputElement).value,
+    ).toBe('')
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
