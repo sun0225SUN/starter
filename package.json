@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
-    "vercel-build": "drizzle-kit migrate && bun --bun next build",
+    "vercel-build": "drizzle-kit migrate && bun run db:seed && bun --bun next build",
     "start": "bun --bun next start",
     "test": "vitest run",
     "cz": "czg",
@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:seed": "bun src/shared/db/seed/index.ts",
     "db:studio": "drizzle-kit studio",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down"

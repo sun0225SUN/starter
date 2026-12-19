@@ -85,12 +85,15 @@ bun run db:down
 
 ### 数据库迁移
 
-修改 `src/shared/db/schema.ts` 后，生成并应用新的迁移：
+修改 `src/shared/db/schema/` 下的表定义后，生成并应用新的迁移：
 
 ```bash
 bun run db:generate
 bun run db:migrate
+bun run db:seed
 ```
+
+执行 `bun run db:seed` 会幂等地初始化默认超级管理员账号（`admin@gmail.com` / `starter`，角色 `super_admin`，已验证邮箱）。线上部署时 `vercel-build` 会自动依次执行 `drizzle-kit migrate` 与 `bun run db:seed`，首次部署即自带超级管理员账号，后续重新部署不会覆盖已修改的密码（线上首次登录后请及时修改默认密码）。
 
 ```bash
 bun run build
