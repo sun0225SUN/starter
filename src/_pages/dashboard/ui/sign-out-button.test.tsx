@@ -7,6 +7,12 @@ import {
 } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, expect, it, vi } from 'vitest'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu'
 import messages from '../../../../messages/en.json'
 import { SignOutButton } from './sign-out-button'
 
@@ -32,17 +38,24 @@ it('only redirects after a successful sign-out', async () => {
     .mockResolvedValueOnce({ error: null })
   render(
     <NextIntlClientProvider messages={messages} locale='en' timeZone='UTC'>
-      <SignOutButton />
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Account</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuGroup>
+            <SignOutButton />
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </NextIntlClientProvider>,
   )
-  const button = screen.getByRole('button')
+  const button = await screen.findByRole('menuitem')
   for (let i = 0; i < 2; i++) {
     fireEvent.click(button)
     expect((await screen.findByRole('alert')).textContent).toBe(
       messages.auth['sign-out-error'],
     )
     expect(replace).not.toHaveBeenCalled()
-    expect(button.hasAttribute('disabled')).toBe(false)
+    expect(button.hasAttribute('data-disabled')).toBe(false)
   }
   fireEvent.click(button)
   await waitFor(() => expect(replace).toHaveBeenCalledWith('/sign-in'))

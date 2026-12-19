@@ -1,0 +1,34 @@
+.brand {
+  container-type: inline-size;
+}
+
+.trigger[aria-expanded="false"],
+.openIcon {
+  opacity: 0;
+}
+
+/* Keep the arrow direction stable throughout hover and fade-out. */
+@container (width <= 2.0625rem) {
+  .openIcon {
+    opacity: 1;
+  }
+
+  .closeIcon {
+    opacity: 0;
+  }
+
+  /* Ignore hover left over from the click until the trigger reaches the mark. */
+  .trigger[aria-expanded="false"]:is(:hover, :focus-visible) {
+    opacity: 1;
+
+    & + .mark {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & + .mark {
+        scale: 0.9;
+      }
+    }
+  }
+}

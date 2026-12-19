@@ -1,10 +1,9 @@
 'use client'
 
 import { Moon, Sun } from 'lucide-react'
-import { useTheme } from 'next-themes'
-import { flushSync } from 'react-dom'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
+import { useAnimatedTheme } from '../model/use-animated-theme'
 import './view-transition.css'
 
 interface ThemeToggleProps {
@@ -13,23 +12,7 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ strokeWidth = 2, className }: ThemeToggleProps) {
-  const { setTheme, resolvedTheme } = useTheme()
-
-  const toggleTheme = () => {
-    const newTheme = resolvedTheme === 'light' ? 'dark' : 'light'
-
-    if (
-      !document.startViewTransition ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setTheme(newTheme)
-      return
-    }
-
-    document.startViewTransition(() => {
-      flushSync(() => setTheme(newTheme))
-    })
-  }
+  const { toggleTheme } = useAnimatedTheme()
 
   return (
     <Button
