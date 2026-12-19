@@ -9,7 +9,7 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { env } from '@/env'
 import { db } from '@/shared/db'
-import { authSchema } from '@/shared/db/auth-schema'
+import { authSchema } from '@/shared/db/schema/auth'
 import { mailConfigured, sendAuthEmail } from './email'
 import {
   maxPasswordLength,
@@ -17,6 +17,7 @@ import {
   passwordSchema,
 } from './password'
 import { buildSocialAuth } from './providers'
+import { DEFAULT_USER_ROLE } from './roles'
 
 const socialAuth = buildSocialAuth({
   googleClientId: env.GOOGLE_CLIENT_ID,
@@ -36,6 +37,16 @@ export const auth = betterAuth({
     provider: 'pg',
     schema: authSchema,
   }),
+  user: {
+    additionalFields: {
+      role: {
+        type: 'string',
+        required: false,
+        defaultValue: DEFAULT_USER_ROLE,
+        input: false,
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,

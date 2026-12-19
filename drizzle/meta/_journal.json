@@ -15,6 +15,13 @@
       "when": 1794116398222,
       "tag": "0001_create_auth_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797640568576,
+      "tag": "0002_add_user_role",
+      "breakpoints": true
     }
   ]
 }
