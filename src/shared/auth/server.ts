@@ -3,11 +3,14 @@ import 'server-only'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { getSessionCookie } from 'better-auth/cookies'
 import { nextCookies } from 'better-auth/next-js'
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { env } from '@/env'
 import { db } from '@/shared/db'
 import { authSchema } from '@/shared/db/auth-schema'
+import { mailConfigured, sendAuthEmail } from './email'
 import {
   maxPasswordLength,
   minPasswordLength,
@@ -35,15 +38,65 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    autoSignIn: true,
+    requireEmailVerification: true,
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 3600,
+    sendResetPassword: ({ user, url }, request) =>
+      sendAuthEmail(user.email, { type: 'reset', url }, request),
+    async onExistingUserSignUp({ user }, request): Promise<void> {
+      if (user.emailVerified) {
+        await sendAuthEmail(user.email, { type: 'existing' }, request)
+      } else {
+        await auth.api.sendVerificationEmail({
+          body: { email: user.email },
+          request,
+        })
+      }
+    },
     minPasswordLength,
     maxPasswordLength,
   },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: mailConfigured,
+    autoSignInAfterVerification: true,
+    expiresIn: 3600,
+    sendVerificationEmail: ({ user, url }, request) =>
+      sendAuthEmail(user.email, { type: 'verify', url }, request),
+  },
+  advanced: { backgroundTasks: { handler: (task) => after(task) } },
   hooks: {
+    after: createAuthMiddleware(async ({ path, context }) => {
+      if (
+        !mailConfigured &&
+        path === '/sign-in/email' &&
+        context.returned instanceof APIError &&
+        context.returned.body?.code === 'EMAIL_NOT_VERIFIED'
+      ) {
+        context.returned = Response.json(
+          { message: 'Email unavailable' },
+          { status: 503 },
+        )
+      }
+    }),
     before: createAuthMiddleware(async ({ path, body }) => {
       if (
-        path === '/sign-up/email' &&
-        !passwordSchema.safeParse(body?.password).success
+        !mailConfigured &&
+        [
+          '/sign-up/email',
+          '/request-password-reset',
+          '/send-verification-email',
+        ].includes(path)
+      ) {
+        throw new APIError('SERVICE_UNAVAILABLE', {
+          message: 'Email unavailable',
+        })
+      }
+      if (
+        (path === '/sign-up/email' &&
+          !passwordSchema.safeParse(body?.password).success) ||
+        (path === '/reset-password' &&
+          !passwordSchema.safeParse(body?.newPassword).success)
       ) {
         throw new APIError('BAD_REQUEST', {
           message: 'Password does not meet the requirements.',
@@ -63,6 +116,17 @@ export const auth = betterAuth({
 
 export async function getSession() {
   return auth.api.getSession({ headers: await headers() })
+}
+
+export async function hasValidSession(): Promise<boolean> {
+  const requestHeaders = await headers()
+  if (getSessionCookie(requestHeaders) === null) return false
+
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: true },
+  })
+  return session !== null
 }
 
 export type Session = typeof auth.$Infer.Session

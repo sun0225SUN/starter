@@ -75,6 +75,16 @@ bun run dev
 bun run db:down
 ```
 
+### 账号邮件
+
+将 `BETTER_AUTH_URL` 设为当前站点的完整地址（含端口）。邮箱注册后需要点击验证链接，验证成功会自动登录。未验证的账号用正确密码登录时，会再次发送验证邮件。验证和密码重置链接均在一小时后过期。重置密码后，所有设备都需要重新登录。
+
+- 本地不填 `RESEND_API_KEY` 时，邮件会保存为 `.local/mail/` 下的 HTML 文件。按终端提示打开对应文件即可测试。文件含私人链接，请勿分享，测试后可删除。
+- 开发时仅填写 `RESEND_API_KEY` 会使用 Resend 测试发件人，只能发给自己的 Resend 账号邮箱。
+- 生产环境需配置 `RESEND_API_KEY` 和 `RESEND_EMAIL_DOMAIN`（已在 Resend 验证的域名，如 `mail.example.com`），发件人为 `noreply@该域名`。未配置时注册、重发和找回密码请求会返回服务不可用。
+
+### 数据库迁移
+
 修改 `src/shared/db/schema.ts` 后，生成并应用新的迁移：
 
 ```bash

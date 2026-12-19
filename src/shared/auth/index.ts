@@ -1,1 +1,8 @@
-export { signIn, signOut, signUp } from './client'
+export {
+  requestPasswordReset,
+  resetPassword,
+  sendVerificationEmail,
+  signIn,
+  signOut,
+  signUp,
+} from './client'
