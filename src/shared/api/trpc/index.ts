@@ -1,4 +1,5 @@
 export {
+  adminProcedure,
   createTRPCContext,
   createTRPCRouter,
   publicProcedure,
