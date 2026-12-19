@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { routing } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
-import { Button } from '@/shared/ui/button'
+import { Button, buttonVariants } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { useLanguageToggle } from '../model/use-language-toggle'
 
@@ -35,11 +35,12 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
       <PopoverTrigger
         aria-label={t('language')}
         className={cn(
-          'text-foreground inline-flex cursor-pointer border-0 bg-transparent p-0',
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'cursor-pointer',
           !isOpen && className,
         )}
       >
-        <Globe className='size-6' strokeWidth={2} nonScalingStroke />
+        <Globe strokeWidth={2} nonScalingStroke />
       </PopoverTrigger>
       <PopoverContent
         className={cn(
